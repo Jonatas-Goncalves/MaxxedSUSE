@@ -7,6 +7,7 @@ identifiers present in the catalog and never executes arbitrary input.
 
 import json
 import os
+import re
 import shlex
 import subprocess
 import sys
@@ -113,8 +114,19 @@ SETUP_STEPS = [
 ]
 
 
-def setup_system():
-    for description, command in SETUP_STEPS:
+def apply_hostname(hostname):
+    if not re.fullmatch(r"[A-Za-z0-9][A-Za-z0-9.-]{0,62}", hostname) or ".." in hostname:
+        print(f"Invalid hostname: {hostname}", file=sys.stderr, flush=True)
+        return False
+    return run(f"hostnamectl set-hostname {shlex.quote(hostname)}", "Setting hostname")
+
+
+def setup_system(hostname=None):
+    steps = []
+    if hostname:
+        steps.append(("Setting hostname", lambda: apply_hostname(hostname)))
+    steps.extend(SETUP_STEPS)
+    for description, command in steps:
         if callable(command):
             ok = command()
             if not ok:
@@ -131,7 +143,7 @@ def setup_system():
 
 def main():
     if len(sys.argv) < 2 or sys.argv[1] not in ("install", "setup"):
-        print("Usage: maxxedsuse-helper install APP_ID [APP_ID...] | maxxedsuse-helper setup",
+        print("Usage: maxxedsuse-helper install APP_ID [APP_ID...] | maxxedsuse-helper setup [HOSTNAME]",
               file=sys.stderr)
         return 2
     if os.geteuid() != 0:
@@ -139,7 +151,8 @@ def main():
         return 2
 
     if sys.argv[1] == "setup":
-        return 0 if setup_system() else 1
+        hostname = sys.argv[2].strip() if len(sys.argv) > 2 else None
+        return 0 if setup_system(hostname) else 1
 
     catalog = load_catalog()
     ok = True

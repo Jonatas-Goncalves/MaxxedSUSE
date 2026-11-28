@@ -1074,3 +1074,6 @@ msgstr ""
 
 msgid "\\nInstallation failed.\\n"
 msgstr ""
+
+msgid "Run setup again"
+msgstr ""

@@ -2,6 +2,7 @@
 
 import gettext
 import os
+import platform
 import threading
 from pathlib import Path
 
@@ -88,6 +89,7 @@ class MaxxedSUSEApp(Adw.Application):
         self.selection_install_button = None
         self.category_install_button = None
         self.clear_selection_button = None
+        self.hostname = platform.node()
 
     def do_activate(self):
         self.window = Adw.ApplicationWindow(application=self, title="MaxxedSUSE")
@@ -143,11 +145,18 @@ class MaxxedSUSEApp(Adw.Application):
         lang_group.add(combo)
         content.append(lang_group)
 
-        if setup_needed():
-            setup_btn = Gtk.Button(label=_("Run initial setup"), halign=Gtk.Align.CENTER)
-            setup_btn.set_margin_top(32)
-            setup_btn.connect("clicked", lambda _b: self.run_initial_setup(setup_btn))
-            content.append(setup_btn)
+        hostname_row = Adw.EntryRow(title=_("Hostname"))
+        hostname_row.set_text(self.hostname)
+        hostname_row.connect("notify::text", lambda row, _p: setattr(self, "hostname", row.get_text().strip()))
+        system_group = Adw.PreferencesGroup()
+        system_group.add(hostname_row)
+        content.append(system_group)
+
+        setup_label = _("Run initial setup") if setup_needed() else _("Run setup again")
+        setup_btn = Gtk.Button(label=setup_label, halign=Gtk.Align.CENTER)
+        setup_btn.set_margin_top(32)
+        setup_btn.connect("clicked", lambda _b: self.run_initial_setup(setup_btn))
+        content.append(setup_btn)
 
         start = Gtk.Button(label=_("Start"), halign=Gtk.Align.CENTER)
         start.add_css_class("suggested-action")
@@ -209,12 +218,13 @@ class MaxxedSUSEApp(Adw.Application):
         entry.grab_focus()
 
     def run_initial_setup(self, button):
+        hostname = self.hostname.strip()
         if password_required():
-            self.ask_password(lambda password: self.start_initial_setup(button, password))
+            self.ask_password(lambda password: self.start_initial_setup(button, password, hostname))
         else:
-            self.start_initial_setup(button, None)
+            self.start_initial_setup(button, None, hostname)
 
-    def start_initial_setup(self, button, password):
+    def start_initial_setup(self, button, password, hostname=""):
         button.set_sensitive(False)
         _dialog, buffer = self.output_dialog(_("Initial setup"))
 
@@ -222,7 +232,7 @@ class MaxxedSUSEApp(Adw.Application):
             buffer.insert(buffer.get_end_iter(), text)
 
         def worker():
-            process = run_setup(password)
+            process = run_setup(password, hostname)
             if not process:
                 GLib.idle_add(append, _("Could not start the setup."))
                 return
@@ -463,14 +473,21 @@ class MaxxedSUSEApp(Adw.Application):
         content.append(scroll)
         dialog.add_button(_("Close"), Gtk.ResponseType.CLOSE)
 
-        def scroll_to_end(_buffer):
-            end = buffer.get_end_iter()
-            buffer.place_cursor(end)
-            view.scroll_to_iter(end, 0.0, False, 0.0, 0.0)
-
         buffer = view.get_buffer()
-        scroll_handler = buffer.connect("changed", scroll_to_end)
-        dialog.connect("destroy", lambda _w: buffer.disconnect(scroll_handler))
+        end_mark = buffer.create_mark(None, buffer.get_end_iter(), False)
+
+        def scroll_to_end():
+            buffer.move_mark(end_mark, buffer.get_end_iter())
+            view.scroll_mark_onscreen(end_mark)
+            return False
+
+        scroll_handler = buffer.connect("changed", lambda _b: GLib.idle_add(scroll_to_end))
+
+        def on_destroy(_widget):
+            buffer.disconnect(scroll_handler)
+            buffer.delete_mark(end_mark)
+
+        dialog.connect("destroy", on_destroy)
         dialog.connect("response", lambda current, _response: current.destroy())
         dialog.present()
         return dialog, buffer

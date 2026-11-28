@@ -23,10 +23,17 @@ warn() {
 }
 
 create_desktop_launcher() {
-	local desktop_dir desktop_file exec_line
-	desktop_dir="${XDG_DATA_HOME:-$HOME/.local/share}/applications"
+	local data_home desktop_dir desktop_file icon_path icon_dir exec_line
+	data_home="${XDG_DATA_HOME:-$HOME/.local/share}"
+	desktop_dir="$data_home/applications"
 	desktop_file="$desktop_dir/maxxedsuse-user.desktop"
-	mkdir -p "$desktop_dir"
+	icon_path="$INSTALL_DIR/data/maxxedsuse.svg"
+	icon_dir="$data_home/icons/hicolor/scalable/apps"
+	mkdir -p "$desktop_dir" "$icon_dir"
+
+	if [[ -f "$icon_path" ]]; then
+		cp -f "$icon_path" "$icon_dir/maxxedsuse.svg"
+	fi
 
 	exec_line="env PYTHONPATH=\"$INSTALL_DIR/src\" MXX_DATADIR=\"$INSTALL_DIR\" MXX_LOCALEDIR=\"$INSTALL_DIR/po/locale\" python3 \"$INSTALL_DIR/src/maxxedsuseapp.py\""
 
@@ -38,11 +45,14 @@ Name=MaxxedSUSE
 GenericName=openSUSE Setup Utility
 Comment=Configure openSUSE Tumbleweed and install applications
 Exec=$exec_line
-Icon=$INSTALL_DIR/data/maxxedsuse.svg
+Icon=$icon_path
 Terminal=false
 Categories=System;
 StartupNotify=true
 EOF
+	if command -v update-desktop-database >/dev/null 2>&1; then
+		update-desktop-database "$desktop_dir" 2>/dev/null || true
+	fi
 	info "Desktop shortcut created in the System menu."
 }
 
@@ -98,7 +108,7 @@ if ! python3 -c 'import gi; gi.require_version("Gtk", "4.0"); gi.require_version
 	exit 1
 fi
 
-if (( ! LOCAL_CHECKOUT )) && ! rpm -q maxxedsuse >/dev/null 2>&1; then
+if ! rpm -q maxxedsuse >/dev/null 2>&1; then
 	create_desktop_launcher
 fi
 

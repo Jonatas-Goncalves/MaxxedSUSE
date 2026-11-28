@@ -96,9 +96,12 @@ def install(app_ids, password=None):
     return privileged_process(["install", *app_ids], password)
 
 
-def run_setup(password=None):
+def run_setup(password=None, hostname=None):
     """Run the initial repository setup through the privileged helper."""
-    return privileged_process(["setup"], password)
+    args = ["setup"]
+    if hostname:
+        args.append(hostname)
+    return privileged_process(args, password)
 
 
 def setup_needed():

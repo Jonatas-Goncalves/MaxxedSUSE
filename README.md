@@ -14,7 +14,7 @@ MaxxedSUSE is a setup utility for openSUSE Tumbleweed. It helps users coming fro
 - System configuration: hostname, graphics drivers, kernel parameters and swap tuning.
 - Application catalog organized into categories.
 - Installation status for every application.
-- Interface available in Portuguese (Brazil), English (US), Spanish, Italian and French. The language is detected from the system locale and can be changed on the first page with immediate effect. Categories and application descriptions follow the selected language.
+- Interface available in Portuguese (Brazil), English (US), Spanish, Italian and French. The first run uses English (US); the language can be changed on the first page with immediate effect. Categories and application descriptions follow the selected language.
 
 ## How to run
 
@@ -28,7 +28,7 @@ curl -L https://raw.githubusercontent.com/Jonatas-Goncalves/MaxxedSUSE/main/Maxx
 
 When the project is run directly from the command without installing the RPM, a user-level launcher is added to the System menu using the project icon. The **Remove desktop shortcut** action on the first page removes it.
 
-The first page lets you choose the language and run the initial setup. Privileged actions ask for the administrator password in a graphical dialog; the setup also skips the MaxxedSUSE repository when it is already configured. Zypper never forces conflict resolution; a transaction with unresolved conflicts is skipped without installing it. The next page lists the sections; each section opens its own page with its applications. Selections are kept while browsing between sections, so applications from different categories can be installed in a single run.
+The first page lets you choose the language, set the hostname and run the initial setup. The setup button is always available: on a fresh system it performs the first-run configuration, and later it can be used to apply settings again. Privileged actions ask for the administrator password in a graphical dialog; the setup also skips the MaxxedSUSE repository when it is already configured. Zypper never forces conflict resolution; a transaction with unresolved conflicts is skipped without installing it. The next page lists the sections; each section opens its own page with its applications. Selections are kept while browsing between sections, so applications from different categories can be installed in a single run.
 
 RPM packages for Tumbleweed are published in the `home:MaxxedSUSE` project on the Open Build Service.
 

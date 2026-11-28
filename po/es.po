@@ -951,3 +951,6 @@ msgstr "Borrar selección"
 
 msgid "\\nInstallation failed.\\n"
 msgstr "\\nLa instalación falló.\\n"
+
+msgid "Run setup again"
+msgstr "Ejecutar configuración de nuevo"
