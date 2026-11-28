@@ -963,3 +963,9 @@ msgstr "Solanum is a time tracking app that uses the pomodoro technique."
 
 msgid "Enter the hostname for this system."
 msgstr "Introduce el nombre de host de este sistema."
+
+msgid "Simple64"
+msgstr "Simple64"
+
+msgid "Simple64 is a Nintendo 64 emulator based on mupen64plus-core."
+msgstr "Simple64 is a Nintendo 64 emulator based on mupen64plus-core."

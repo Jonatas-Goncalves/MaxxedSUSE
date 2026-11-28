@@ -54,9 +54,9 @@ jobs:
 
       - name: Add package repositories
         run: |
-          zypper --non-interactive --gpg-auto-import-keys addrepo --refresh \
+          zypper --non-interactive addrepo --refresh --no-gpgcheck \
             https://download.opensuse.org/repositories/home:MaxxedSUSE/openSUSE_Tumbleweed/ MaxxedSUSE
-          zypper --non-interactive --gpg-auto-import-keys addrepo --refresh \
+          zypper --non-interactive addrepo --refresh --no-gpgcheck \
             https://ftp.gwdg.de/pub/linux/misc/packman/suse/openSUSE_Tumbleweed/ packman
           zypper --non-interactive refresh
         continue-on-error: true

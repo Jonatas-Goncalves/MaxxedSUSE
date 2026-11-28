@@ -1086,3 +1086,9 @@ msgstr ""
 
 msgid "Enter the hostname for this system."
 msgstr ""
+
+msgid "Simple64"
+msgstr ""
+
+msgid "Simple64 is a Nintendo 64 emulator based on mupen64plus-core."
+msgstr ""

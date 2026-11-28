@@ -233,11 +233,11 @@
     "description": "Spotify Music Player",
     "category": "audio-video",
     "category_name": "Audio and Video",
-    "backend": "zypper",
+    "backend": "flatpak",
     "packages": [
-      "spotify-client"
+      "com.spotify.Client"
     ],
-    "check": "spotify-client"
+    "check": "com.spotify.Client"
   },
   {
     "id": "stremio",
@@ -629,9 +629,9 @@
     "category_name": "Communication and Browsers",
     "backend": "zypper",
     "packages": [
-      "librewolf"
+      "LibreWolf"
     ],
-    "check": "librewolf"
+    "check": "LibreWolf"
   },
   {
     "id": "mailspring",
@@ -701,9 +701,9 @@
     "category_name": "Communication and Browsers",
     "backend": "zypper",
     "packages": [
-      "tangram"
+      "Tangram"
     ],
-    "check": "tangram"
+    "check": "Tangram"
   },
   {
     "id": "telegram-desktop",
@@ -1081,7 +1081,7 @@
     "description": "Docker Container Management",
     "category": "development",
     "category_name": "Development",
-    "backend": "zypper",
+    "backend": "flatpak",
     "packages": [
       "com.github.sdv43.whaler"
     ],
@@ -1117,7 +1117,7 @@
     "description": "Open-source 3DS emulator project based on Citra.",
     "category": "emulators",
     "category_name": "Emulators",
-    "backend": "zypper",
+    "backend": "flatpak",
     "packages": [
       "org.azahar_emu.Azahar"
     ],
@@ -1129,11 +1129,11 @@
     "description": "Sony PlayStation(TM) Emulator",
     "category": "emulators",
     "category_name": "Emulators",
-    "backend": "zypper",
+    "backend": "flatpak",
     "packages": [
-      "duckstation"
+      "org.duckstation.DuckStation"
     ],
-    "check": "duckstation"
+    "check": "org.duckstation.DuckStation"
   },
   {
     "id": "mame",
@@ -1160,16 +1160,16 @@
     "check": "mednafen"
   },
   {
-    "id": "mupen64plus",
-    "name": "Mupen64plus",
-    "description": "Plugin-Based Nintendo 64 Emulator",
+    "id": "simple64",
+    "name": "Simple64",
+    "description": "Simple64 is a Nintendo 64 emulator based on mupen64plus-core.",
     "category": "emulators",
     "category_name": "Emulators",
-    "backend": "zypper",
+    "backend": "flatpak",
     "packages": [
-      "mupen64plus"
+      "io.github.simple64.simple64"
     ],
-    "check": "mupen64plus"
+    "check": "io.github.simple64.simple64"
   },
   {
     "id": "nestopia",
@@ -1189,11 +1189,11 @@
     "description": "Sony PlayStation 2 Emulator",
     "category": "emulators",
     "category_name": "Emulators",
-    "backend": "zypper",
+    "backend": "flatpak",
     "packages": [
-      "pcsx2-git"
+      "net.pcsx2.PCSX2"
     ],
-    "check": "pcsx2-git"
+    "check": "net.pcsx2.PCSX2"
   },
   {
     "id": "pegasus-frontend",
@@ -1532,18 +1532,6 @@
     "check": "xwiimote-ng"
   },
   {
-    "id": "xboxdrv",
-    "name": "XboxDrv",
-    "description": "Userspace Xbox gamepad driver and input remapper",
-    "category": "games-tools",
-    "category_name": "Games and Tools",
-    "backend": "zypper",
-    "packages": [
-      "xboxdrv"
-    ],
-    "check": "xboxdrv"
-  },
-  {
     "id": "xone",
     "name": "Xone",
     "description": "Linux kernel driver for Xbox One and Xbox Series X|S accessories",
@@ -1828,18 +1816,6 @@
       "nemo"
     ],
     "check": "nemo"
-  },
-  {
-    "id": "neofetch",
-    "name": "Neofetch",
-    "description": "Is a command-line system information tool",
-    "category": "utilities",
-    "category_name": "Utilities",
-    "backend": "zypper",
-    "packages": [
-      "neofetch"
-    ],
-    "check": "neofetch"
   },
   {
     "id": "openrgb",
