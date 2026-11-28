@@ -1077,3 +1077,9 @@ msgstr ""
 
 msgid "Run setup again"
 msgstr ""
+
+msgid "Solanum"
+msgstr ""
+
+msgid "Solanum is a time tracking app that uses the pomodoro technique."
+msgstr ""

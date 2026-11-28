@@ -954,3 +954,9 @@ msgstr "\\nInstallazione non riuscita.\\n"
 
 msgid "Run setup again"
 msgstr "Esegui di nuovo la configurazione"
+
+msgid "Solanum"
+msgstr "Solanum"
+
+msgid "Solanum is a time tracking app that uses the pomodoro technique."
+msgstr "Solanum is a time tracking app that uses the pomodoro technique."

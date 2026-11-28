@@ -2129,16 +2129,16 @@
     "check": "io.github.alainm23.planify"
   },
   {
-    "id": "pomodoro",
-    "name": "Pomodoro",
-    "description": "Pomodoro is a timer utility with rules, ideal for better productivity",
+    "id": "solanum",
+    "name": "Solanum",
+    "description": "Solanum is a time tracking app that uses the pomodoro technique.",
     "category": "work-study",
     "category_name": "Work and Studies",
     "backend": "flatpak",
     "packages": [
-      "io.gitlab.idevecore.Pomodoro"
+      "org.gnome.Solanum"
     ],
-    "check": "io.gitlab.idevecore.Pomodoro"
+    "check": "org.gnome.Solanum"
   },
   {
     "id": "speechnote",

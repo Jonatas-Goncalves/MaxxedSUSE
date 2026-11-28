@@ -52,8 +52,13 @@ jobs:
       - name: Install dependencies
         run: zypper --non-interactive install python3 curl ca-certificates
 
-      - name: Refresh repositories
-        run: zypper --non-interactive refresh
+      - name: Add package repositories
+        run: |
+          zypper --non-interactive --gpg-auto-import-keys addrepo --refresh \
+            https://download.opensuse.org/repositories/home:MaxxedSUSE/openSUSE_Tumbleweed/ MaxxedSUSE
+          zypper --non-interactive --gpg-auto-import-keys addrepo --refresh \
+            https://ftp.gwdg.de/pub/linux/misc/packman/suse/openSUSE_Tumbleweed/ packman
+          zypper --non-interactive refresh
         continue-on-error: true
 
       - name: Check catalog packages
@@ -89,6 +94,7 @@ jobs:
           echo "failures=$failures" >> "$GITHUB_OUTPUT"
           if (( failures > 0 )); then
             echo "::error::$failures catalog entries failed validation"
+            exit 1
           fi
 
       - name: Upload results
