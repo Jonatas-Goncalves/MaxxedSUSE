@@ -77,7 +77,7 @@ fi
 cd "$INSTALL_DIR"
 
 missing=()
-for pkg in python3 python3-gobject gtk4 libadwaita-1-0 typelib-1_0-Gtk-4_0 typelib-1_0-Adw-1; do
+for pkg in python3 python3-gobject gtk4 libadwaita-1-0 typelib-1_0-Gtk-4_0 typelib-1_0-Adw-1 gettext-tools; do
 	rpm -q "$pkg" >/dev/null 2>&1 || missing+=("$pkg")
 done
 
@@ -89,6 +89,9 @@ if (( ${#missing[@]} )); then
 		exit 1
 	fi
 fi
+
+info "Compiling translations..."
+bash "$INSTALL_DIR/po/build.sh"
 
 if ! python3 -c 'import gi; gi.require_version("Gtk", "4.0"); gi.require_version("Adw", "1"); from gi.repository import Adw' 2>/dev/null; then
 	warn "GTK4/libadwaita bindings are still unavailable to Python."

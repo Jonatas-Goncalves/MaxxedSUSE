@@ -24,7 +24,7 @@ Just run this command:
 curl -L https://raw.githubusercontent.com/Jonatas-Goncalves/MaxxedSUSE/main/MaxxedSUSE.sh | bash
 ```
 
-`MaxxedSUSE.sh` downloads or updates the project, prepares the dependencies and starts the application. With the RPM installed, the same application is available from the desktop menu or as `maxxedsuse`.
+`MaxxedSUSE.sh` downloads or updates the project, prepares the dependencies, compiles the translations and starts the application. With the RPM installed, the same application is available from the desktop menu or as `maxxedsuse`.
 
 When the project is run directly from the command without installing the RPM, a user-level launcher is added to the System menu using the project icon. The **Remove desktop shortcut** action on the first page removes it.
 

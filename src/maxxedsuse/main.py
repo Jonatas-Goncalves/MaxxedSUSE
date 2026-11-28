@@ -1,7 +1,6 @@
 """GTK4/libadwaita interface for MaxxedSUSE."""
 
 import gettext
-import locale
 import os
 import threading
 from pathlib import Path
@@ -38,7 +37,7 @@ def setup_translations():
     if saved:
         os.environ["LANGUAGE"] = saved
     else:
-        locale.setlocale(locale.LC_ALL, "")
+        os.environ["LANGUAGE"] = "en_US"
     gettext.bindtextdomain("maxxedsuse", str(LOCALEDIR))
     gettext.textdomain("maxxedsuse")
     return gettext.gettext
