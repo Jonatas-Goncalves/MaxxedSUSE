@@ -27,9 +27,17 @@ jobs:
           BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
           CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
         run: |
-          curl --fail-with-body --silent --show-error \
+          set -euo pipefail
+          : "${BOT_TOKEN:?TELEGRAM_BOT_TOKEN is not set}"
+          : "${CHAT_ID:?TELEGRAM_CHAT_ID is not set}"
+          chat_id="$(printf '%s' "$CHAT_ID" | tr -d '[:space:]')"
+          if [[ ! "$chat_id" =~ ^-?[0-9]+$ ]]; then
+            echo "::error::TELEGRAM_CHAT_ID must be a numeric chat id (got ${#chat_id} chars)"
+            exit 1
+          fi
+          curl --fail-with-body --silent --show-error --retry 2 \
             -X POST "https://api.telegram.org/bot${BOT_TOKEN}/sendMessage" \
-            --data-urlencode "chat_id=${CHAT_ID}" \
+            --data-urlencode "chat_id=${chat_id}" \
             --data-urlencode "text=MaxxedSUSE Telegram notification test" >/dev/null
 
   check:
@@ -42,7 +50,11 @@ jobs:
         uses: actions/checkout@v4
 
       - name: Install dependencies
-        run: zypper --non-interactive install python3 curl
+        run: zypper --non-interactive install python3 curl ca-certificates
+
+      - name: Refresh repositories
+        run: zypper --non-interactive refresh
+        continue-on-error: true
 
       - name: Check catalog packages
         id: check
@@ -56,14 +68,14 @@ jobs:
             [[ -z "$check" ]] && continue
             if [[ "$backend" == "zypper" ]]; then
               if ! rpm -q "$check" >/dev/null 2>&1; then
-                if ! zypper --non-interactive info --exact "$check" >/dev/null 2>&1; then
+                if ! zypper --non-interactive info "$check" >/dev/null 2>&1; then
                   printf '%s\t%s\t%s\n' "$id" "$backend" "$check" >> artifacts/failures.txt
                   failures=$((failures + 1))
                 fi
               fi
             elif [[ "$backend" == "flatpak" ]]; then
               if ! curl --fail --silent --show-error \
-                  "https://flathub.org/api/v2/apps/$check" >/dev/null 2>&1; then
+                  "https://flathub.org/api/v2/appstream/$check" >/dev/null 2>&1; then
                 printf '%s\t%s\t%s\n' "$id" "$backend" "$check" >> artifacts/failures.txt
                 failures=$((failures + 1))
               fi
@@ -94,12 +106,20 @@ jobs:
           RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
         shell: bash
         run: |
+          set -euo pipefail
+          : "${BOT_TOKEN:?TELEGRAM_BOT_TOKEN is not set}"
+          : "${CHAT_ID:?TELEGRAM_CHAT_ID is not set}"
+          chat_id="$(printf '%s' "$CHAT_ID" | tr -d '[:space:]')"
+          if [[ ! "$chat_id" =~ ^-?[0-9]+$ ]]; then
+            echo "::error::TELEGRAM_CHAT_ID must be a numeric chat id (got ${#chat_id} chars)"
+            exit 1
+          fi
           failures=$(cat artifacts/failures.txt 2>/dev/null || true)
           text="MaxxedSUSE package check failed"
           text+=$'\n'"Failed entries:"
           text+=$'\n'"$failures"
           text+=$'\n'"Run: $RUN_URL"
-          curl --fail-with-body --silent --show-error \
+          curl --fail-with-body --silent --show-error --retry 2 \
             -X POST "https://api.telegram.org/bot${BOT_TOKEN}/sendMessage" \
-            --data-urlencode "chat_id=${CHAT_ID}" \
+            --data-urlencode "chat_id=${chat_id}" \
             --data-urlencode "text=${text}" >/dev/null
