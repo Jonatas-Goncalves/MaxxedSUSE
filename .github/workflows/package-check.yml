@@ -68,18 +68,32 @@ jobs:
           set -uo pipefail
           mkdir -p artifacts
           : > artifacts/failures.txt
+
+          mapfile -t zypper_checks < <(python3 - <<'PY'
+          import json
+          for app in json.load(open('catalog/apps.json')):
+              if app['backend'] == 'zypper' and app.get('check'):
+                  print(app['check'])
+          PY
+          )
+          declare -A missing=()
+          if (( ${#zypper_checks[@]} )); then
+            while IFS= read -r pkg; do
+              [[ -n "$pkg" ]] && missing["$pkg"]=1
+            done < <(zypper --non-interactive --no-refresh info "${zypper_checks[@]}" 2>/dev/null \
+              | sed -n "s/^package '\(.*\)' not found\.$/\1/p")
+          fi
+
           failures=0
           while IFS=$'\t' read -r id backend check; do
             [[ -z "$check" ]] && continue
             if [[ "$backend" == "zypper" ]]; then
-              if ! rpm -q "$check" >/dev/null 2>&1; then
-                if ! zypper --non-interactive info "$check" >/dev/null 2>&1; then
-                  printf '%s\t%s\t%s\n' "$id" "$backend" "$check" >> artifacts/failures.txt
-                  failures=$((failures + 1))
-                fi
+              if [[ -n "${missing[$check]:-}" ]]; then
+                printf '%s\t%s\t%s\n' "$id" "$backend" "$check" >> artifacts/failures.txt
+                failures=$((failures + 1))
               fi
             elif [[ "$backend" == "flatpak" ]]; then
-              if ! curl --fail --silent --show-error \
+              if ! curl --fail --silent --show-error --max-time 30 --retry 2 \
                   "https://flathub.org/api/v2/appstream/$check" >/dev/null 2>&1; then
                 printf '%s\t%s\t%s\n' "$id" "$backend" "$check" >> artifacts/failures.txt
                 failures=$((failures + 1))
