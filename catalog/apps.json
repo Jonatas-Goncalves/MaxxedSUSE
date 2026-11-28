@@ -1448,6 +1448,18 @@
     "check": "com.parsecgaming.parsec"
   },
   {
+    "id": "pineconmc",
+    "name": "PineconeMC",
+    "description": "This fork of Prism Launcher adds integrated support for Ely.by accounts",
+    "category": "games-tools",
+    "category_name": "Games and Tools",
+    "backend": "zypper",
+    "packages": [
+      "pineconemc"
+    ],
+    "check": "pineconemc"
+  },
+  {
     "id": "prismlauncher",
     "name": "PrismLauncher",
     "description": "Custom launcher for Minecraft that allows you to easily manage multiple installations",
@@ -1792,6 +1804,18 @@
       "movescreen"
     ],
     "check": "movescreen"
+  },
+  {
+    "id": "missioncenter",
+    "name": "Mission Center",
+    "description": "Monitor your CPU, Memory, Disk, Network and GPU usage, accompanied by a per app and process breakdown of these statistics",
+    "category": "utilities",
+    "category_name": "Utilities",
+    "backend": "flatpak",
+    "packages": [
+      "io.missioncenter.MissionCenter"
+    ],
+    "check": "io.missioncenter.MissionCenter"
   },
   {
     "id": "nemo",
