@@ -1068,3 +1068,9 @@ msgstr ""
 
 msgid "Unlock"
 msgstr ""
+
+msgid "Clear selection"
+msgstr ""
+
+msgid "\\nInstallation failed.\\n"
+msgstr ""

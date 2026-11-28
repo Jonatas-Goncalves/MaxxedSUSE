@@ -3,7 +3,7 @@
 # Run this script on Tumbleweed so the bundled native libraries match the target system.
 set -euo pipefail
 
-VERSION="${VERSION:-4.0}"
+VERSION="${VERSION:-4.1}"
 ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 BUILD="$ROOT/build"
 APPDIR="$BUILD/MaxxedSUSE.AppDir"

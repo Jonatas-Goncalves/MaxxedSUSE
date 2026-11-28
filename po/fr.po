@@ -945,3 +945,9 @@ msgstr "Annuler"
 
 msgid "Unlock"
 msgstr "Déverrouiller"
+
+msgid "Clear selection"
+msgstr "Effacer la sélection"
+
+msgid "\\nInstallation failed.\\n"
+msgstr "\\nL'installation a échoué.\\n"

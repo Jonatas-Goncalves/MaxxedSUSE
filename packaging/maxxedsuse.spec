@@ -1,5 +1,5 @@
 Name:           maxxedsuse
-Version:        4.0
+Version:        4.1
 Release:        1
 Summary:        Setup utility for openSUSE Tumbleweed
 License:        GPL-3.0-or-later

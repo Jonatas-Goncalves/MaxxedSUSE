@@ -945,3 +945,9 @@ msgstr "Cancel"
 
 msgid "Unlock"
 msgstr "Unlock"
+
+msgid "Clear selection"
+msgstr "Clear selection"
+
+msgid "\\nInstallation failed.\\n"
+msgstr "\\nInstallation failed.\\n"

@@ -81,9 +81,13 @@ class MaxxedSUSEApp(Adw.Application):
                          flags=Gio.ApplicationFlags.DEFAULT_FLAGS)
         self.apps = load_apps()
         self.rows = {}
+        self.selected = set()
         self.current_ids = []
         self.current_search = None
         self.current_listbox = None
+        self.selection_install_button = None
+        self.category_install_button = None
+        self.clear_selection_button = None
 
     def do_activate(self):
         self.window = Adw.ApplicationWindow(application=self, title="MaxxedSUSE")
@@ -239,6 +243,18 @@ class MaxxedSUSEApp(Adw.Application):
         toolbar = Adw.ToolbarView()
         header = Adw.HeaderBar()
         toolbar.add_top_bar(header)
+
+        clear_button = Gtk.Button(label=_("Clear selection"))
+        clear_button.connect("clicked", lambda _b: self.clear_selection())
+        self.clear_selection_button = clear_button
+        header.pack_end(clear_button)
+
+        install_button = Gtk.Button(label=_("Install selected"))
+        install_button.add_css_class("suggested-action")
+        install_button.connect("clicked", lambda _b: self.install_selected())
+        self.selection_install_button = install_button
+        header.pack_end(install_button)
+
         prefs = Adw.PreferencesPage()
         group = Adw.PreferencesGroup(title=_("Categories"),
                                      description=_("Choose a section to browse"))
@@ -262,6 +278,7 @@ class MaxxedSUSEApp(Adw.Application):
         prefs.add(group)
         toolbar.set_content(prefs)
         page.set_child(toolbar)
+        self.update_selection_ui()
         return page
 
     # ------------------------------------------------------------------
@@ -285,6 +302,7 @@ class MaxxedSUSEApp(Adw.Application):
         install_btn = Gtk.Button(label=_("Install selected"))
         install_btn.add_css_class("suggested-action")
         install_btn.connect("clicked", lambda _b: self.install_selected())
+        self.category_install_button = install_btn
         header.pack_end(install_btn)
 
         listbox = Gtk.ListBox(selection_mode=Gtk.SelectionMode.NONE)
@@ -304,6 +322,8 @@ class MaxxedSUSEApp(Adw.Application):
             inner.set_margin_end(8)
 
             check = Gtk.CheckButton()
+            check.set_active(app["id"] in self.selected)
+            check.connect("toggled", lambda _c, app_id=app["id"]: self.on_selection_changed(app_id, _c.get_active()))
             inner.append(check)
 
             labels = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=2)
@@ -328,6 +348,7 @@ class MaxxedSUSEApp(Adw.Application):
         scroll.set_child(listbox)
         toolbar.set_content(scroll)
         page.set_child(toolbar)
+        self.update_selection_ui()
         self.refresh_status()
         return page
 
@@ -342,6 +363,32 @@ class MaxxedSUSEApp(Adw.Application):
             description = _(app["description"]).casefold()
             visible = not text or text in name or text in description
             row.set_visible(visible)
+
+    # ------------------------------------------------------------------
+    # Selection
+    # ------------------------------------------------------------------
+    def on_selection_changed(self, app_id, active):
+        if active:
+            self.selected.add(app_id)
+        else:
+            self.selected.discard(app_id)
+        self.update_selection_ui()
+
+    def update_selection_ui(self):
+        count = len(self.selected)
+        label = f"{_('Install selected')} ({count})"
+        for button in (self.selection_install_button, self.category_install_button):
+            if button:
+                button.set_label(label)
+                button.set_sensitive(count > 0)
+        if self.clear_selection_button:
+            self.clear_selection_button.set_sensitive(count > 0)
+
+    def clear_selection(self):
+        self.selected.clear()
+        for _row, check, _status in self.rows.values():
+            check.set_active(False)
+        self.update_selection_ui()
 
     # ------------------------------------------------------------------
     # Status and installation
@@ -369,8 +416,7 @@ class MaxxedSUSEApp(Adw.Application):
         return GLib.SOURCE_REMOVE
 
     def install_selected(self):
-        ids = [app_id for app_id in self.current_ids
-               if self.rows[app_id][1].get_active()]
+        ids = sorted(self.selected)
         if not ids:
             self.show_message(_("No applications selected"))
             return
@@ -393,8 +439,11 @@ class MaxxedSUSEApp(Adw.Application):
                 return
             for line in process.stdout:
                 GLib.idle_add(append, line)
-            process.wait()
-            GLib.idle_add(append, _("\nInstallation finished.\n"))
+            code = process.wait()
+            message = _("\nInstallation finished.\n") if code == 0 else _("\nInstallation failed.\n")
+            GLib.idle_add(append, message)
+            if code == 0:
+                GLib.idle_add(self.clear_selection)
             GLib.idle_add(self.refresh_status)
 
         threading.Thread(target=worker, daemon=True).start()

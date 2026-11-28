@@ -8,6 +8,8 @@ mkdir -p locale
 for po in *.po; do
 	lang="${po%.po}"
 	mkdir -p "locale/$lang/LC_MESSAGES"
-	msgfmt --check -o "locale/$lang/LC_MESSAGES/maxxedsuse.mo" "$po"
+	target="locale/$lang/LC_MESSAGES/maxxedsuse.mo"
+	rm -f "$target"
+	msgfmt --check -o "$target" "$po"
 	echo "Compiled $lang"
 done
