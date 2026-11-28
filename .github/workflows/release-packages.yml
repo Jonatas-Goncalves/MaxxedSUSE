@@ -87,3 +87,4 @@ jobs:
             build/MaxxedSUSE-${{ steps.version.outputs.version }}-x86_64.AppImage
             build/*.rpm
           fail_on_unmatched_files: true
+          overwrite_files: true
