@@ -1083,3 +1083,6 @@ msgstr ""
 
 msgid "Solanum is a time tracking app that uses the pomodoro technique."
 msgstr ""
+
+msgid "Enter the hostname for this system."
+msgstr ""

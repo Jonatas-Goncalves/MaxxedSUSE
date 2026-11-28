@@ -89,7 +89,6 @@ class MaxxedSUSEApp(Adw.Application):
         self.selection_install_button = None
         self.category_install_button = None
         self.clear_selection_button = None
-        self.hostname = platform.node()
 
     def do_activate(self):
         self.window = Adw.ApplicationWindow(application=self, title="MaxxedSUSE")
@@ -145,13 +144,6 @@ class MaxxedSUSEApp(Adw.Application):
         lang_group.add(combo)
         content.append(lang_group)
 
-        hostname_row = Adw.EntryRow(title=_("Hostname"))
-        hostname_row.set_text(self.hostname)
-        hostname_row.connect("notify::text", lambda row, _p: setattr(self, "hostname", row.get_text().strip()))
-        system_group = Adw.PreferencesGroup()
-        system_group.add(hostname_row)
-        content.append(system_group)
-
         setup_label = _("Run initial setup") if setup_needed() else _("Run setup again")
         setup_btn = Gtk.Button(label=setup_label, halign=Gtk.Align.CENTER)
         setup_btn.set_margin_top(32)
@@ -185,6 +177,40 @@ class MaxxedSUSEApp(Adw.Application):
             self.welcome_page = self.build_welcome()
             self.view.replace([self.welcome_page])
 
+    def ask_hostname(self, callback):
+        dialog = Gtk.Dialog(
+            transient_for=self.window,
+            title=_("Hostname"),
+            modal=True,
+        )
+        dialog.set_default_size(380, -1)
+        content = dialog.get_content_area()
+        content.set_spacing(8)
+        content.set_margin_top(12)
+        content.set_margin_bottom(12)
+        content.set_margin_start(12)
+        content.set_margin_end(12)
+        content.append(Gtk.Label(label=_("Enter the hostname for this system."), wrap=True))
+        entry = Gtk.Entry(text=platform.node())
+        content.append(entry)
+        dialog.add_button(_("Cancel"), Gtk.ResponseType.CANCEL)
+        dialog.add_button(_("Continue"), Gtk.ResponseType.OK)
+        dialog.set_default_response(Gtk.ResponseType.OK)
+        entry.set_activates_default(True)
+        entry.connect("activate", lambda _e: dialog.response(Gtk.ResponseType.OK))
+
+        def on_response(current, response):
+            self._hostname_dialog = None
+            hostname = (entry.get_text().strip() or platform.node()) if response == Gtk.ResponseType.OK else None
+            current.destroy()
+            if hostname is not None:
+                callback(hostname)
+
+        dialog.connect("response", on_response)
+        self._hostname_dialog = dialog
+        dialog.present()
+        entry.grab_focus()
+
     def ask_password(self, callback):
         dialog = Gtk.Dialog(
             transient_for=self.window,
@@ -204,6 +230,7 @@ class MaxxedSUSEApp(Adw.Application):
         dialog.add_button(_("Cancel"), Gtk.ResponseType.CANCEL)
         dialog.add_button(_("Unlock"), Gtk.ResponseType.OK)
         dialog.set_default_response(Gtk.ResponseType.OK)
+        entry.connect("activate", lambda _e: dialog.response(Gtk.ResponseType.OK))
 
         def on_response(current, response):
             self._password_dialog = None
@@ -218,11 +245,13 @@ class MaxxedSUSEApp(Adw.Application):
         entry.grab_focus()
 
     def run_initial_setup(self, button):
-        hostname = self.hostname.strip()
-        if password_required():
-            self.ask_password(lambda password: self.start_initial_setup(button, password, hostname))
-        else:
-            self.start_initial_setup(button, None, hostname)
+        def continue_with_hostname(hostname):
+            if password_required():
+                self.ask_password(lambda password: self.start_initial_setup(button, password, hostname))
+            else:
+                self.start_initial_setup(button, None, hostname)
+
+        self.ask_hostname(continue_with_hostname)
 
     def start_initial_setup(self, button, password, hostname=""):
         button.set_sensitive(False)
