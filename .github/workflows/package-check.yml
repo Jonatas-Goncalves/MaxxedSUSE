@@ -4,12 +4,36 @@ on:
   schedule:
     - cron: '0 6 * * 1'
   workflow_dispatch:
+    inputs:
+      test_notification:
+        description: 'Send a test Telegram notification only'
+        required: false
+        default: 'false'
+        type: choice
+        options:
+          - 'false'
+          - 'true'
 
 permissions:
   contents: read
 
 jobs:
+  test-telegram:
+    if: ${{ github.event.inputs.test_notification == 'true' }}
+    runs-on: ubuntu-latest
+    steps:
+      - name: Send test notification
+        env:
+          BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
+          CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
+        run: |
+          curl --fail-with-body --silent --show-error \
+            -X POST "https://api.telegram.org/bot${BOT_TOKEN}/sendMessage" \
+            --data-urlencode "chat_id=${CHAT_ID}" \
+            --data-urlencode "text=MaxxedSUSE Telegram notification test" >/dev/null
+
   check:
+    if: ${{ github.event.inputs.test_notification != 'true' }}
     runs-on: ubuntu-latest
     container:
       image: registry.opensuse.org/opensuse/tumbleweed:latest
